@@ -47,6 +47,7 @@ public class DragonSpawnEgg extends DeferredSpawnEggItem
         // ensure a breed exists for this egg. if not, assign a random one.
         // possible cause is through commands, or other unnatural means.
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return; // game still starting up, or a client on a remote server: nothing to check against
         RegistryOps<Tag> ops = server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         Holder<DragonBreed> breed = stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY)
                 .read(ops, DragonBreed.CODEC.fieldOf(TameableDragon.NBT_BREED))
