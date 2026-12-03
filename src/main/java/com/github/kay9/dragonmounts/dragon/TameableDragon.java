@@ -35,6 +35,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -379,6 +380,11 @@ public class TameableDragon extends TamableAnimal implements Saddleable, FlyingA
 
             // heal randomly
             if (isAlive() && getRandom().nextFloat() < 0.001) heal(1f);
+
+            // if wedged into a wall or ceiling (common in caves) and nobody is steering,
+            // nudge toward the nearest open space instead of standing stuck in the block
+            if (isAlive() && getControllingPassenger() == null && isInWall())
+                moveTowardsClosestSpace(getX(), getY() + getBbHeight() * 0.5, getZ());
         }
         else
         {
@@ -981,6 +987,10 @@ public class TameableDragon extends TamableAnimal implements Saddleable, FlyingA
     {
         Entity srcEnt = src.getEntity();
         if (srcEnt != null && (srcEnt == this || hasPassenger(srcEnt))) return true;
+
+        // Dragons are big enough to clip into walls and ceilings (especially in caves) and
+        // were suffocating to death. Never let suffocation damage them.
+        if (src.is(DamageTypes.IN_WALL)) return true;
 
         if (getBreed() != null) return getBreed().immunities().contains(src.typeHolder());
 
